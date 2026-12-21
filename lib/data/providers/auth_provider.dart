@@ -5,6 +5,7 @@ import '../models/auth/login_request_model.dart';
 import '../models/auth/otp_request_model.dart';
 import '../models/auth/register_request_model.dart';
 import '../models/auth/reset_password_response_model.dart';
+import '../services/captcha_service.dart';
 
 class AuthProvider extends GetConnect {
   Future<Response<dynamic>> login(LoginRequestModel request) async {
@@ -16,9 +17,12 @@ class AuthProvider extends GetConnect {
   }
 
   Future<Response<dynamic>> register(RegisterRequestModel request) async {
+    final body = request.toJson();
+    final altcha = await CaptchaService().payload();
+    if (altcha != null) body['altcha'] = altcha;
     return post(
       ApiConstants.register,
-      request.toJson(),
+      body,
       headers: {'Content-Type': 'application/json'},
     );
   }
@@ -34,11 +38,13 @@ class AuthProvider extends GetConnect {
   Future<ResetPasswordResponseModel> requestPasswordReset({
     required String phone,
   }) async {
+    final altcha = await CaptchaService().payload();
     final response = await post(
       ApiConstants.password,
       {
         'action': 'reset_password_request',
         'phone': phone,
+        if (altcha != null) 'altcha': altcha,
       },
       headers: {'Content-Type': 'application/json'},
     );
