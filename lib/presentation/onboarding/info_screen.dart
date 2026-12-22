@@ -72,17 +72,17 @@ class _InfoScreenState extends State<InfoScreen> {
               Text(
                 "Unlock Demographic Insights",
                 textAlign: TextAlign.center,
-                style: ContextExtension(context).textTheme.headlineMedium,
+                style: ContextExtension(context).textTheme.headlineMedium?.copyWith(color: Colors.black87),
               ),
               const SizedBox(height: 8),
               Text(
                 textAlign: TextAlign.center,
                 "Share your demographics to see how different groups vote on polls.",
-                style: ContextExtension(context).textTheme.bodySmall,
+                style: ContextExtension(context).textTheme.bodySmall?.copyWith(color: Colors.black54),
               ),
               const SizedBox(height: 24),
 
-              Text("Birth Date", style: ContextExtension(context).textTheme.labelMedium,),
+              Text("Birth Date", style: ContextExtension(context).textTheme.labelMedium?.copyWith(color: Colors.black87)),
               verticalSpace(8),
               // Birth Date field
               GestureDetector(
@@ -112,20 +112,25 @@ class _InfoScreenState extends State<InfoScreen> {
                         birthDate != null
                             ? "${birthDate!.month.toString().padLeft(2, '0')}.${birthDate!.day.toString().padLeft(2, '0')}.${birthDate!.year % 100}"
                             : "01.25.26",
+                        style: TextStyle(
+                          color: birthDate != null ? Colors.black87 : Colors.black45,
+                        ),
                       ),
-                      const Icon(Icons.calendar_month_outlined),
+                      const Icon(Icons.calendar_month_outlined, color: Colors.black54),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               // Gender dropdown
-              Text("Gender", style: ContextExtension(context).textTheme.labelMedium,),
+              Text("Gender", style: ContextExtension(context).textTheme.labelMedium?.copyWith(color: Colors.black87)),
               verticalSpace(8),
               DropdownButtonFormField<String>(
-                hint: Text("Select one"),
+                hint: const Text("Select one", style: TextStyle(color: Colors.black45)),
+                style: const TextStyle(color: Colors.black87, fontSize: 16),
+                dropdownColor: Colors.white,
                 value: gender,
-                icon: Icon(Icons.keyboard_arrow_down_outlined),
+                icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black54),
                 decoration: InputDecoration(
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
@@ -137,12 +142,14 @@ class _InfoScreenState extends State<InfoScreen> {
               const SizedBox(height: 16),
 
               // Ethnicity dropdown
-              Text("Ethnicity", style: ContextExtension(context).textTheme.labelMedium,),
+              Text("Ethnicity", style: ContextExtension(context).textTheme.labelMedium?.copyWith(color: Colors.black87)),
               verticalSpace(8),
               DropdownButtonFormField<String>(
-                hint: Text("Select one"),
+                hint: const Text("Select one", style: TextStyle(color: Colors.black45)),
+                style: const TextStyle(color: Colors.black87, fontSize: 16),
+                dropdownColor: Colors.white,
                 value: ethnicity,
-                icon: Icon(Icons.keyboard_arrow_down_outlined),
+                icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black54),
                 decoration: InputDecoration(
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),

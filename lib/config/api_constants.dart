@@ -5,7 +5,7 @@ class ApiConstants {
   /// `flutter run --dart-define=API_HOST=http://10.0.2.2:8000`
   static const String host = String.fromEnvironment(
     'API_HOST',
-    defaultValue: 'https://api.pollableapp.com',
+    defaultValue: 'https://backend.pollableapp.com',
   );
 
   static const String baseUrl = '$host/api/v1';
