@@ -1144,7 +1144,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             borderRadius: BorderRadius.circular(20.r),
                           ),
                           child: Theme(
-                            data: ThemeData(
+                            data: Theme.of(context).copyWith(
                               inputDecorationTheme: const InputDecorationTheme(
                                 border: InputBorder.none,
                               ),

@@ -235,7 +235,7 @@ class _SearchField extends StatelessWidget {
         ),
       ),
       child: Theme(
-        data: ThemeData(
+        data: Theme.of(context).copyWith(
           inputDecorationTheme: InputDecorationTheme(
             border: InputBorder.none,
             isDense: true,

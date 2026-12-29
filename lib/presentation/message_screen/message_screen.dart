@@ -59,7 +59,7 @@ class _MessageScreenState extends State<MessageScreen> {
             horizontalSpace(30),
             Expanded(
               child: Theme(
-                data: ThemeData(
+                data: Theme.of(context).copyWith(
                   inputDecorationTheme: InputDecorationTheme(
                     enabledBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: context.colorScheme.outline),

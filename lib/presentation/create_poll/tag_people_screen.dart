@@ -166,7 +166,7 @@ class _SearchBar extends StatelessWidget {
         ),
       ),
       child: Theme(
-        data: ThemeData(
+        data: Theme.of(context).copyWith(
           inputDecorationTheme: const InputDecorationTheme(
             border: InputBorder.none,
           ),

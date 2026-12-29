@@ -349,7 +349,7 @@ class _RemovableOptionRow extends StatelessWidget {
           children: [
             Expanded(
               child: Theme(
-                data: ThemeData(
+                data: Theme.of(context).copyWith(
                   inputDecorationTheme: const InputDecorationTheme(
                     border: InputBorder.none,
                   ),

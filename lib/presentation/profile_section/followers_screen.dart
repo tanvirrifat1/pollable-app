@@ -167,7 +167,7 @@ class _FollowersScreenState extends State<FollowersScreen> {
             Container(
               margin: EdgeInsets.symmetric(horizontal: 14.w),
               child: Theme(
-                data: ThemeData(
+                data: Theme.of(context).copyWith(
                   inputDecorationTheme: InputDecorationTheme(
                     enabledBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: context.colorScheme.outline),
