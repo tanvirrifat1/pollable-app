@@ -406,7 +406,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                         controller: controller.emailController,
                         cursorColor: context.colorScheme.onSurface,
                         decoration: InputDecoration(
-                          hintText: "xyz@gmail.com",
+                          hintText: "Enter your email",
                           hintStyle: ContextExtension(context).textTheme.bodyMedium?.copyWith(
                             color: context.colorScheme.onSurface.withAlpha(
                               ContextExtension(context).isDarkMode ? 60 : 150,

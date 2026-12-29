@@ -813,6 +813,7 @@ class _MyPollCardState extends State<_MyPollCard> {
 
     return PollFeedItem(
       id: poll.id,
+      allowComment: poll.allowComment,
       pollType: _mapPollType(
         pollTypeRaw: poll.pollType,
         imageFullUrl: headerImage,

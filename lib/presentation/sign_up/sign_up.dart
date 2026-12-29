@@ -158,7 +158,7 @@ class _SignUpState extends State<SignUp> {
                         cursorColor: context.colorScheme.onSurface,
                         validator: controller.validateUsername,
                         decoration: InputDecoration(
-                          hintText: "xyz@gmail.com",
+                          hintText: "Enter your username",
                           hintStyle: context.bodyMedium?.copyWith(
                             color: context.colorScheme.onSurface.withAlpha(
                               ContextExtension(context).isDarkMode ? 60 : 150,

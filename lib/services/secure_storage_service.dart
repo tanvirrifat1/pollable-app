@@ -1,5 +1,8 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../config/theme_manager.dart';
+import 'session_manager.dart';
+
 class SecureStorageService {
   static const _storage = FlutterSecureStorage();
 
@@ -10,6 +13,10 @@ class SecureStorageService {
     required String accessToken,
     required String refreshToken,
   }) async {
+    // A login starts here: nothing from an earlier account may carry over,
+    // and the theme on screen is the one the account should end up with.
+    SessionManager.reset();
+    await ThemeManager.getInstance().keepForNextLogin();
     await _storage.write(key: _accessTokenKey, value: accessToken);
     await _storage.write(key: _refreshTokenKey, value: refreshToken);
   }
@@ -25,5 +32,6 @@ class SecureStorageService {
   Future<void> clearTokens() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
+    SessionManager.reset();
   }
 }

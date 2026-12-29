@@ -65,7 +65,8 @@ class CreatePollResponseModel extends CreatePollEntity {
           title: (e['title'] ?? '').toString(),
           image: e['image']?.toString(),
           voteCount: e['vote_count'] ?? 0,
-          percentage: e['percentage'] ?? 0,
+          // The server sends a decimal once a poll has votes.
+          percentage: (e['percentage'] as num? ?? 0).toDouble(),
         ),
       )
           .toList(),

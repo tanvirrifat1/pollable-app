@@ -47,6 +47,7 @@ import 'controller/other_profile_controller.dart';
 import 'home.dart';
 import '../../services/poll_actions_api.dart';
 import 'package:davebarzz/services/poll_share_tracker.dart';
+import '../common_widgets/inner_nav_frame.dart';
 
 class OtherProfileView extends StatefulWidget {
   final int userId;
@@ -258,192 +259,268 @@ class _OtherProfileViewState extends State<OtherProfileView> {
     final onSurface = context.colorScheme.onSurface;
     final scaffoldBg = context.themeData.scaffoldBackgroundColor;
 
-    return Scaffold(
-      backgroundColor: scaffoldBg,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          // physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          child: Obx(() {
-            if (controller.isLoading.value) {
-              return SizedBox(
-                height: MediaQuery.of(context).size.height * 0.7,
-                child: const Center(
-                  child: CircularProgressIndicator(),
-                ),
-              );
-            }
+    return InnerNavFrame(
+      child: Scaffold(
+        backgroundColor: scaffoldBg,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            // physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Obx(() {
+              if (controller.isLoading.value) {
+                return SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.7,
+                  child: const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                );
+              }
 
-            if (controller.errorMessage.value.isNotEmpty) {
-              return SizedBox(
-                height: MediaQuery.of(context).size.height * 0.7,
-                child: Center(
-                  child: Text(controller.errorMessage.value),
-                ),
-              );
-            }
+              if (controller.errorMessage.value.isNotEmpty) {
+                return SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.7,
+                  child: Center(
+                    child: Text(controller.errorMessage.value),
+                  ),
+                );
+              }
 
-            final profile = controller.profile.value;
-            if (profile == null) {
-              return const SizedBox.shrink();
-            }
+              final profile = controller.profile.value;
+              if (profile == null) {
+                return const SizedBox.shrink();
+              }
 
-            final displayImageUrl =
-            profile.fullImage.isNotEmpty ? profile.fullImage : widget.profileImageUrl;
-            final displayUserHandle =
-            profile.username.isNotEmpty ? '@${profile.username}' : widget.userHandle;
-            final displayUserName =
-            profile.name.isNotEmpty ? profile.name : widget.userName;
-            final displayBio = profile.biodata.isNotEmpty ? profile.biodata : '';
-            final bool shouldHidePrivateContent =
-                profile.isPrivate && !profile.isFollowing;
+              final displayImageUrl =
+              profile.fullImage.isNotEmpty ? profile.fullImage : widget.profileImageUrl;
+              final displayUserHandle =
+              profile.username.isNotEmpty ? '@${profile.username}' : widget.userHandle;
+              final displayUserName =
+              profile.name.isNotEmpty ? profile.name : widget.userName;
+              final displayBio = profile.biodata.isNotEmpty ? profile.biodata : '';
+              final bool shouldHidePrivateContent =
+                  profile.isPrivate && !profile.isFollowing;
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 12.h),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 12.h),
 
-                Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20.r,
-                        color: onSurface,
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 20.r,
+                          color: onSurface,
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 14.w),
-                    Text(
-                      displayUserHandle,
-                      style: ContextExtension(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w500),
-                    ),
-                  ],
-                ),
+                      SizedBox(width: 14.w),
+                      Text(
+                        displayUserHandle,
+                        style: ContextExtension(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ),
 
-                SizedBox(height: 24.h),
+                  SizedBox(height: 24.h),
 
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 36.r,
-                      backgroundImage:
-                      displayImageUrl.isNotEmpty ? NetworkImage(displayImageUrl) : AssetImage(Assets.images.dummyProfileImageLogo),
-                      /*child: displayImageUrl.isEmpty
-                          ? Text(
-                        displayUserName.isNotEmpty
-                            ? displayUserName[0].toUpperCase()
-                            : '?',
-                      )
-                          : null,*/
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 36.r,
+                        backgroundImage:
+                        displayImageUrl.isNotEmpty ? NetworkImage(displayImageUrl) : AssetImage(Assets.images.dummyProfileImageLogo),
+                        /*child: displayImageUrl.isEmpty
+                            ? Text(
+                          displayUserName.isNotEmpty
+                              ? displayUserName[0].toUpperCase()
+                              : '?',
+                        )
+                            : null,*/
+                      ),
+                      SizedBox(width: 24.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    displayUserName,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: ContextExtension(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                if (profile.isPremium == true) ...[
+                                  SizedBox(width: 6.w),
+                                  premiumVerifiedIcon(size: 20.r),
+                                ],
+                              ],
+                            ),
+                            Text(
+                              displayUserHandle,
+                              style: ContextExtension(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: 24.h),
+
+                  Text(
+                    displayBio,
+                    style: ContextExtension(context).textTheme.bodyMedium?.copyWith(
+                      height: 1.3,
+                      fontWeight: FontWeight.w400,
                     ),
-                    SizedBox(width: 24.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  displayUserName,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: ContextExtension(context)
-                                      .textTheme
-                                      .titleLarge
-                                      ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 20),
+
+                  Row(
+                    children: [
+                      buildStatCard(
+                        profile.pollCount.toString(),
+                        "Polls",
+                            () {},
+                        context,
+                      ),
+                      horizontalSpace(10),
+                      buildStatCard(
+                        profile.followerCount.toString(),
+                        "Followers",
+                            () {
+                          if (shouldHidePrivateContent) return;
+                          FollowersBinding().dependencies();
+                          context.screenPush(FollowersScreen(userId: widget.userId));
+                        },
+                        context,
+                      ),
+                      horizontalSpace(10),
+                      buildStatCard(
+                        profile.followingCount.toString(),
+                        "Following",
+                            () {
+                          if (shouldHidePrivateContent) return;
+                          FollowingBinding().dependencies();
+                          context.screenPush(FollowingScreen(userId: widget.userId));
+                        },
+                        context,
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: 20.h),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Obx(() {
+                          final currentProfile = controller.profile.value;
+                          final isFollowing = currentProfile?.isFollowing ?? false;
+
+                          final hasPendingFollowRequest = currentProfile == null
+                              ? false
+                              : _hasValidPendingIncomingFollowRequest(currentProfile);
+
+                          final buttonText = isFollowing
+                              ? 'Following'
+                              : hasPendingFollowRequest
+                              ? 'Accept Follow Request'
+                              : hasRequestedFollow.value
+                              ? 'Requested'
+                              : 'Follow';
+
+                          return GestureDetector(
+                            onTap: _toggleFollow,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10.w,
+                                vertical: 13.h,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6.r),
+                                gradient: hasRequestedFollow.value
+                                    ? null
+                                    : const LinearGradient(
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                  colors: [gradientBlue, gradientPurple],
+                                ),
+                                color: hasRequestedFollow.value
+                                    ? context.colorScheme.surfaceContainerHighest
+                                    : null,
+                                border: hasRequestedFollow.value
+                                    ? Border.all(
+                                  color: context.colorScheme.outline,
+                                )
+                                    : null,
+                              ),
+                              alignment: Alignment.center,
+                              child: isFollowLoading.value
+                                  ? SizedBox(
+                                width: 18.r,
+                                height: 18.r,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: appDarkTextPrimary,
+                                ),
+                              )
+                                  : Text(
+                                buttonText,
+                                style: ContextExtension(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(
+                                  color: hasRequestedFollow.value
+                                      ? context.colorScheme.onSurface
+                                      : appDarkTextPrimary,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              if (profile.isPremium == true) ...[
-                                SizedBox(width: 6.w),
-                                premiumVerifiedIcon(size: 20.r),
-                              ],
-                            ],
-                          ),
-                          Text(
-                            displayUserHandle,
-                            style: ContextExtension(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(color: Colors.grey),
-                          ),
-                        ],
+                            ),
+                          );
+                        }),
                       ),
-                    ),
-                  ],
-                ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () async {
+                            MessageBinding().dependencies();
+                            final messageController = Get.find<MessageController>();
 
-                SizedBox(height: 24.h),
+                            final result = await messageController.openConversationFromProfile(
+                              userId: widget.userId,
+                              name: displayUserName,
+                              username: displayUserHandle,
+                              image: displayImageUrl,
+                            );
 
-                Text(
-                  displayBio,
-                  style: ContextExtension(context).textTheme.bodyMedium?.copyWith(
-                    height: 1.3,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                const SizedBox(height: 20),
+                            if (!mounted) return;
 
-                Row(
-                  children: [
-                    buildStatCard(
-                      profile.pollCount.toString(),
-                      "Polls",
-                          () {},
-                      context,
-                    ),
-                    horizontalSpace(10),
-                    buildStatCard(
-                      profile.followerCount.toString(),
-                      "Followers",
-                          () {
-                        if (shouldHidePrivateContent) return;
-                        FollowersBinding().dependencies();
-                        context.screenPush(FollowersScreen(userId: widget.userId));
-                      },
-                      context,
-                    ),
-                    horizontalSpace(10),
-                    buildStatCard(
-                      profile.followingCount.toString(),
-                      "Following",
-                          () {
-                        if (shouldHidePrivateContent) return;
-                        FollowingBinding().dependencies();
-                        context.screenPush(FollowingScreen(userId: widget.userId));
-                      },
-                      context,
-                    ),
-                  ],
-                ),
-
-                SizedBox(height: 20.h),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: Obx(() {
-                        final currentProfile = controller.profile.value;
-                        final isFollowing = currentProfile?.isFollowing ?? false;
-
-                        final hasPendingFollowRequest = currentProfile == null
-                            ? false
-                            : _hasValidPendingIncomingFollowRequest(currentProfile);
-
-                        final buttonText = isFollowing
-                            ? 'Following'
-                            : hasPendingFollowRequest
-                            ? 'Accept Follow Request'
-                            : hasRequestedFollow.value
-                            ? 'Requested'
-                            : 'Follow';
-
-                        return GestureDetector(
-                          onTap: _toggleFollow,
+                            if (result == ProfileMessageOpenType.messageRequest) {
+                              context.screenPush(
+                                MessageRequestScreen(
+                                  request: messageController.selectedMessageRequest.value,
+                                ),
+                              );
+                            } else {
+                              context.screenPush(const ChatScreen());
+                            }
+                          },
                           child: Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 10.w,
@@ -451,167 +528,93 @@ class _OtherProfileViewState extends State<OtherProfileView> {
                             ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(6.r),
-                              gradient: hasRequestedFollow.value
-                                  ? null
-                                  : const LinearGradient(
-                                begin: Alignment.centerLeft,
-                                end: Alignment.centerRight,
-                                colors: [gradientBlue, gradientPurple],
-                              ),
-                              color: hasRequestedFollow.value
-                                  ? context.colorScheme.surfaceContainerHighest
-                                  : null,
-                              border: hasRequestedFollow.value
-                                  ? Border.all(
-                                color: context.colorScheme.outline,
-                              )
-                                  : null,
+                              color: isDark
+                                  ? const Color(0xFF0D2141)
+                                  : const Color(0xFFE8EDF7),
                             ),
                             alignment: Alignment.center,
-                            child: isFollowLoading.value
-                                ? SizedBox(
-                              width: 18.r,
-                              height: 18.r,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: appDarkTextPrimary,
+                            child: TextGradiate(
+                              text: Text(
+                                'Message',
+                                style: ContextExtension(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w500),
                               ),
-                            )
-                                : Text(
-                              buttonText,
-                              style: ContextExtension(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(
-                                color: hasRequestedFollow.value
-                                    ? context.colorScheme.onSurface
-                                    : appDarkTextPrimary,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              colors: const [gradientBlue, gradientPurple],
                             ),
-                          ),
-                        );
-                      }),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () async {
-                          MessageBinding().dependencies();
-                          final messageController = Get.find<MessageController>();
-
-                          final result = await messageController.openConversationFromProfile(
-                            userId: widget.userId,
-                            name: displayUserName,
-                            username: displayUserHandle,
-                            image: displayImageUrl,
-                          );
-
-                          if (!mounted) return;
-
-                          if (result == ProfileMessageOpenType.messageRequest) {
-                            context.screenPush(
-                              MessageRequestScreen(
-                                request: messageController.selectedMessageRequest.value,
-                              ),
-                            );
-                          } else {
-                            context.screenPush(const ChatScreen());
-                          }
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 13.h,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6.r),
-                            color: isDark
-                                ? const Color(0xFF0D2141)
-                                : const Color(0xFFE8EDF7),
-                          ),
-                          alignment: Alignment.center,
-                          child: TextGradiate(
-                            text: Text(
-                              'Message',
-                              style: ContextExtension(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w500),
-                            ),
-                            colors: const [gradientBlue, gradientPurple],
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-
-                SizedBox(height: 20.h),
-
-                Text(
-                  'All Polls',
-                  style: ContextExtension(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-
-                SizedBox(height: 8.h),
-
-                if (shouldHidePrivateContent)
-                  const _PrivatePollsSection()
-                else if (controller.polls.isEmpty)
-                  Padding(
-                    padding: EdgeInsets.only(top: 24.h, bottom: 12.h),
-                    child: Center(
-                      child: Text(
-                        '$displayUserName has not posted any poll yet',
-                        style: ContextExtension(context).textTheme.bodyMedium,
-                      ),
-                    ),
-                  )
-                else
-                  GetBuilder<PollSyncController>(
-                    builder: (pollSyncController) {
-                      final polls = controller.polls
-                          .where((poll) => !pollSyncController.isPollDeleted(poll.id))
-                          .toList();
-
-                      if (polls.isEmpty) {
-                        return Padding(
-                          padding: EdgeInsets.only(top: 24.h, bottom: 12.h),
-                          child: Center(
-                            child: Text(
-                              '$displayUserName has not posted any poll yet',
-                              style: ContextExtension(context).textTheme.bodyMedium,
-                            ),
-                          ),
-                        );
-                      }
-
-                      return Column(
-                        children: polls
-                            .map(
-                              (poll) => _ProfilePollCard(
-                            userName: poll.userName,
-                            userHandle: displayUserHandle,
-                            profileImageUrl: poll.userProfileImage,
-                            poll: poll,
-                            syncedPoll: pollSyncController.getUpdatedPoll(poll.id) as PollFeedItem?,
-                            isUserFollowing: profile.isFollowing,
-                            onToggleUserFollow: _toggleFollow,
-                          ),
-                        )
-                            .toList(),
-                      );
-                    },
+                    ],
                   ),
 
-                SizedBox(height: 24.h),
-              ],
-            );
-          }),
+                  SizedBox(height: 20.h),
+
+                  Text(
+                    'All Polls',
+                    style: ContextExtension(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+
+                  SizedBox(height: 8.h),
+
+                  if (shouldHidePrivateContent)
+                    const _PrivatePollsSection()
+                  else if (controller.polls.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.only(top: 24.h, bottom: 12.h),
+                      child: Center(
+                        child: Text(
+                          '$displayUserName has not posted any poll yet',
+                          style: ContextExtension(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    )
+                  else
+                    GetBuilder<PollSyncController>(
+                      builder: (pollSyncController) {
+                        final polls = controller.polls
+                            .where((poll) => !pollSyncController.isPollDeleted(poll.id))
+                            .toList();
+
+                        if (polls.isEmpty) {
+                          return Padding(
+                            padding: EdgeInsets.only(top: 24.h, bottom: 12.h),
+                            child: Center(
+                              child: Text(
+                                '$displayUserName has not posted any poll yet',
+                                style: ContextExtension(context).textTheme.bodyMedium,
+                              ),
+                            ),
+                          );
+                        }
+
+                        return Column(
+                          children: polls
+                              .map(
+                                (poll) => _ProfilePollCard(
+                              userName: poll.userName,
+                              userHandle: displayUserHandle,
+                              profileImageUrl: poll.userProfileImage,
+                              poll: poll,
+                              syncedPoll: pollSyncController.getUpdatedPoll(poll.id) as PollFeedItem?,
+                              isUserFollowing: profile.isFollowing,
+                              onToggleUserFollow: _toggleFollow,
+                            ),
+                          )
+                              .toList(),
+                        );
+                      },
+                    ),
+
+                  SizedBox(height: 24.h),
+                ],
+              );
+            }),
+          ),
         ),
       ),
     );
@@ -1253,6 +1256,7 @@ class _ProfilePollCardState extends State<_ProfilePollCard> {
   PollFeedItem _currentPollFeedItem() {
     return PollFeedItem(
       id: widget.poll.id,
+      allowComment: widget.poll.allowComment,
       pollType: _currentPollType(),
       isPollOfDay: false,
       userName: widget.userName,
@@ -2144,6 +2148,7 @@ class _ProfilePollCardState extends State<_ProfilePollCard> {
             context,
             item: PollFeedItem(
               id: poll.id,
+              allowComment: poll.allowComment,
               pollType: poll.pollType == 'multiple_images'
                   ? PollType.image
                   : poll.pollType == 'single_image'

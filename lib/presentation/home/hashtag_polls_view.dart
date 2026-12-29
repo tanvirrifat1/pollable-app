@@ -389,6 +389,7 @@ class _HashtagPollsViewState extends State<HashtagPollsView> {
 
     return PollFeedItem(
       id: _toInt(json['id']),
+      allowComment: json['allow_comment'] == true,
       pollType: _mapPollType(
         pollTypeRaw: pollTypeRaw,
         imageFullUrl: headerImageUrl,
