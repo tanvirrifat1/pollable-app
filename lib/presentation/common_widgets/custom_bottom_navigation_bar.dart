@@ -92,3 +92,33 @@ class CustomBottomNavigationBar extends StatelessWidget {
     );
   }
 }
+
+/// The centre "create poll" button that sits in the bar's notch.
+class BottomNavFab extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const BottomNavFab({super.key, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: [gradientBlue, gradientPurple],
+        ),
+      ),
+      child: FloatingActionButton(
+        onPressed: onPressed,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        shape: const CircleBorder(),
+        child: const Icon(
+          Icons.add,
+          size: 30,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}

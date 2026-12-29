@@ -493,6 +493,19 @@ class ChatWebSocketService {
     });
   }
 
+  /// Closes the sockets and forgets the signed-in user's rooms and messages.
+  void resetSession() {
+    disconnectChatList();
+
+    for (final roomId in _roomChannels.keys.toList()) {
+      disconnectRoom(roomId);
+    }
+
+    _rooms = [];
+    _messages.clear();
+    _currentUserId = 0;
+  }
+
   void dispose() {
     disconnectChatList();
 

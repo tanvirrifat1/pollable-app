@@ -43,7 +43,7 @@ class CreatePollFlowController extends GetxController {
   final isPublishing = false.obs;
   final isLoadingInsights = false.obs;
 
-  final allowComments = false.obs;
+  final allowComments = true.obs;
   final neverExpire = false.obs;
   final selectedViewer = 'Everyone'.obs;
   final createPollType = CreatePollType.textOnly.obs;
@@ -64,7 +64,7 @@ class CreatePollFlowController extends GetxController {
     createPollType.value = type;
     titleController.clear();
     expireDaysController.text = '0';
-    allowComments.value = false;
+    allowComments.value = true;
     neverExpire.value = false;
     selectedViewer.value = 'Everyone';
     selectedTopics.clear();

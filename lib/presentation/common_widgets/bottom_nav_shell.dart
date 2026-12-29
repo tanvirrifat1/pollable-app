@@ -1,5 +1,4 @@
 import 'package:davebarzz/config/theme_manager.dart';
-import 'package:davebarzz/config/colors.dart';
 import 'package:davebarzz/presentation/common_widgets/custom_bottom_navigation_bar.dart';
 import 'package:davebarzz/presentation/common_widgets/poll_sync_controller.dart';
 import 'package:davebarzz/presentation/home/home.dart';
@@ -385,25 +384,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
                 ),
               ),
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-          floatingActionButton: Container(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [gradientBlue, gradientPurple],
-              ),
-            ),
-            child: FloatingActionButton(
-              onPressed: _onFabTap,
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              shape: const CircleBorder(),
-              child: const Icon(
-                Icons.add,
-                size: 30,
-                color: Colors.white,
-              ),
-            ),
-          ),
+          floatingActionButton: BottomNavFab(onPressed: _onFabTap),
           bottomNavigationBar: CustomBottomNavigationBar(
             selectedIndex: navController.selectedIndex.value,
             onTap: _onNavTap,

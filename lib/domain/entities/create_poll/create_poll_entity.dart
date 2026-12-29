@@ -17,7 +17,7 @@ class CreatePollOptionEntity {
   final String title;
   final String? image;
   final int voteCount;
-  final int percentage;
+  final double percentage;
 
   const CreatePollOptionEntity({
     required this.id,

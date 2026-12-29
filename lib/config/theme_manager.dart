@@ -22,6 +22,9 @@ class ThemeManager extends ChangeNotifier {
 
   static const _storage = FlutterSecureStorage();
   static const _localKey = 'theme_mode';
+  // Set while the device holds a choice the account doesn't have yet (picked
+  // before login, or the server couldn't be reached). It wins over the account.
+  static const _unsyncedKey = 'theme_unsynced';
 
   ThemeMode _themeMode = ThemeMode.light;
   ThemeMode get themeMode => _themeMode;
@@ -51,12 +54,29 @@ class ThemeManager extends ChangeNotifier {
     _changeCounter++;
     _themeMode = mode;
     notifyListeners();
-    _saveLocal();
-    _pushToServer();
+    _saveAndPush();
   }
 
-  /// Applies the logged-in user's saved theme from the backend.
+  /// Call when a login succeeds: if a theme was ever shown by choice on this
+  /// device, the account takes it instead of overriding it.
+  Future<void> keepForNextLogin() async {
+    try {
+      if (await _storage.read(key: _localKey) != null) {
+        await _storage.write(key: _unsyncedKey, value: 'true');
+      }
+    } catch (_) {}
+  }
+
+  /// Applies the logged-in user's saved theme from the backend, unless this
+  /// device has a newer choice, which is saved to the account instead.
   Future<void> syncFromServer() async {
+    try {
+      if (await _storage.read(key: _unsyncedKey) == 'true') {
+        await _pushToServer();
+        return;
+      }
+    } catch (_) {}
+
     final startedAt = _changeCounter;
     final body = await _request('GET');
     final theme = (body?['data'] as Map?)?['theme'];
@@ -75,8 +95,21 @@ class ThemeManager extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Future<void> _saveAndPush() async {
+    try {
+      await _storage.write(key: _unsyncedKey, value: 'true');
+    } catch (_) {}
+    await _saveLocal();
+    await _pushToServer();
+  }
+
   Future<void> _pushToServer() async {
-    await _request('PUT', {'theme': _name(_themeMode)});
+    final sent = _themeMode;
+    final body = await _request('PUT', {'theme': _name(sent)});
+    if (body == null || sent != _themeMode) return;
+    try {
+      await _storage.delete(key: _unsyncedKey);
+    } catch (_) {}
   }
 
   /// Calls /accounts/settings/ when logged in; returns the decoded body or

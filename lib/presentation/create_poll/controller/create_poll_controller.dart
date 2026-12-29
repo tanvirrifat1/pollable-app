@@ -78,7 +78,7 @@ class CreatePollController extends GetxController {
   List<TagUserEntity> selectedUsers = [];
 
   String privacyUiValue = 'Everyone';
-  bool allowComments = false;
+  bool allowComments = true;
   bool isAnonymous = false;
 
   bool isTopicsLoading = false;
@@ -268,7 +268,7 @@ class CreatePollController extends GetxController {
     selectedTopics = [];
     selectedUsers = [];
     privacyUiValue = 'Everyone';
-    allowComments = false;
+    allowComments = true;
     isAnonymous = false;
     createdPoll = null;
     pollInsights = null;
@@ -295,7 +295,7 @@ class CreatePollController extends GetxController {
     selectedUsers.clear();
 
     privacyUiValue = 'Everyone';
-    allowComments = false;
+    allowComments = true;
     isAnonymous = false;
 
     isEditMode = false;

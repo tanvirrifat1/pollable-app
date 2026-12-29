@@ -247,6 +247,12 @@ class MessageRequestWebSocketService {
     _channel = null;
   }
 
+  /// Closes the socket and forgets the signed-in user's requests.
+  void resetSession() {
+    disconnect();
+    _requests.clear();
+  }
+
   void dispose() {
     disconnect();
     _requestsController.close();

@@ -15,6 +15,7 @@ import '../message_screen/bindings/message_binding.dart';
 import '../message_screen/controller/message_controller.dart';
 import 'controller/followers_controller.dart';
 import 'package:davebarzz/presentation/profile_section/controller/profile_controller.dart';
+import '../common_widgets/inner_nav_frame.dart';
 
 class FollowersScreen extends StatefulWidget {
   final int? userId;
@@ -143,168 +144,170 @@ class _FollowersScreenState extends State<FollowersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: () => context.screenPop(),
-          icon: const Icon(Icons.arrow_back_ios_new),
-        ),
-        title: Text(
-          "Followers",
-          style: ContextExtension(context).textTheme.headlineMedium,
-        ),
-        centerTitle: true,
-        backgroundColor: context.colorScheme.surface,
-        scrolledUnderElevation: 0,
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Divider(color: context.colorScheme.outline),
-          verticalSpace(20),
-          Container(
-            margin: EdgeInsets.symmetric(horizontal: 14.w),
-            child: Theme(
-              data: ThemeData(
-                inputDecorationTheme: InputDecorationTheme(
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: context.colorScheme.outline),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide(color: context.colorScheme.outline),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  disabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: context.colorScheme.outline),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                ),
-              ),
-              child: TextField(
-                cursorColor: context.colorScheme.onSurface,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search),
-                  hintText: "Search",
-                  contentPadding: EdgeInsets.all(12),
-                ),
-              ),
-            ),
+    return InnerNavFrame(
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            onPressed: () => context.screenPop(),
+            icon: const Icon(Icons.arrow_back_ios_new),
           ),
-          verticalSpace(20),
-          Obx(
-                () => Container(
+          title: Text(
+            "Followers",
+            style: ContextExtension(context).textTheme.headlineMedium,
+          ),
+          centerTitle: true,
+          backgroundColor: context.colorScheme.surface,
+          scrolledUnderElevation: 0,
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Divider(color: context.colorScheme.outline),
+            verticalSpace(20),
+            Container(
               margin: EdgeInsets.symmetric(horizontal: 14.w),
-              child: Text(
-                "${_totalCount()} Followers",
-                style: ContextExtension(context).textTheme.headlineMedium,
-              ),
-            ),
-          ),
-          verticalSpace(16),
-          Expanded(
-            child: Obx(() {
-              if (controller.isLoading.value) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
-              }
-
-              if (controller.followers.isEmpty) {
-                return Center(
-                  child: Text(
-                    "No followers found",
-                    style: ContextExtension(context).textTheme.bodyMedium,
+              child: Theme(
+                data: ThemeData(
+                  inputDecorationTheme: InputDecorationTheme(
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: context.colorScheme.outline),
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(color: context.colorScheme.outline),
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    disabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: context.colorScheme.outline),
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
                   ),
-                );
-              }
-
-              return NotificationListener<ScrollNotification>(
-                // Near the bottom: fetch the next page.
-                onNotification: (n) {
-                  if (n.metrics.extentAfter < 300) controller.loadMore();
-                  return false;
-                },
-                child: RefreshIndicator(
-                onRefresh: () => controller.fetchFollowers(userId: widget.userId),
-                child: ListView.builder(
-                  itemCount: controller.followers.length,
-                  itemBuilder: (ctx, index) {
-                    final follower = controller.followers[index];
-
-                    return ListTile(
-                      onTap: () {
-                        OtherProfileBinding().dependencies();
-                        context.screenPush(
-                          OtherProfileView(
-                            userId: follower.id,
-                            userName: follower.name,
-                            userHandle: '@${follower.username}',
-                            profileImageUrl: follower.image,
-                          ),
-                        );
-                      },
-                      leading: CircleAvatar(
-                        radius: 24.r,
-                        backgroundImage: NetworkImage(follower.image),
-                      ),
-                      title: Text(
-                        follower.name,
-                        style: ContextExtension(context).textTheme.headlineMedium?.copyWith(
-                          fontSize: 18,
-                        ),
-                      ),
-                      subtitle: Text(
-                        '@${follower.username}',
-                        style: ContextExtension(context).textTheme.bodyMedium?.copyWith(
-                          fontSize: 14,
-                        ),
-                      ),
-                      // No menu on my own row (e.g. in someone else's list).
-                      trailing: isCurrentUser(follower.id) ? null : PopupMenuButton<int>(
-                        icon: const Icon(Icons.more_vert_outlined),
-                        color: context.colorScheme.secondaryContainer,
-                        offset: const Offset(25, 40),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        onSelected: (result) async {
-                          if (result == 0) {
-                            await _toggleFollow(follower);
-                          }
-                          else if (result == 99) {
-                            await _toggleBlockUser(userId: follower.id);
-                          }
-                        },
-                        itemBuilder: (BuildContext context) => [
-                          PopupMenuItem(
-                            value: 0,
-                            child: Text(
-                              follower.isFollowingBack ? 'Unfollow' : 'Follow Back',
-                              style: ContextExtension(context).textTheme.bodyMedium?.copyWith(
-                                color: context.colorScheme.onSurface.withAlpha(200),
-                              ),
-                            ),
-                          ),
-                          PopupMenuItem(
-                            value: 99,
-                            child: Text(
-                              _isBlocked(follower.id) ? 'Unblock' : 'Block',
-                              style: ContextExtension(context).textTheme.bodyMedium?.copyWith(
-                                color: context.colorScheme.onSurface.withAlpha(200),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                ),
+                child: TextField(
+                  cursorColor: context.colorScheme.onSurface,
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.search),
+                    hintText: "Search",
+                    contentPadding: EdgeInsets.all(12),
+                  ),
                 ),
               ),
-              );
-            }),
-          ),
-        ],
+            ),
+            verticalSpace(20),
+            Obx(
+                  () => Container(
+                margin: EdgeInsets.symmetric(horizontal: 14.w),
+                child: Text(
+                  "${_totalCount()} Followers",
+                  style: ContextExtension(context).textTheme.headlineMedium,
+                ),
+              ),
+            ),
+            verticalSpace(16),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                if (controller.followers.isEmpty) {
+                  return Center(
+                    child: Text(
+                      "No followers found",
+                      style: ContextExtension(context).textTheme.bodyMedium,
+                    ),
+                  );
+                }
+
+                return NotificationListener<ScrollNotification>(
+                  // Near the bottom: fetch the next page.
+                  onNotification: (n) {
+                    if (n.metrics.extentAfter < 300) controller.loadMore();
+                    return false;
+                  },
+                  child: RefreshIndicator(
+                  onRefresh: () => controller.fetchFollowers(userId: widget.userId),
+                  child: ListView.builder(
+                    itemCount: controller.followers.length,
+                    itemBuilder: (ctx, index) {
+                      final follower = controller.followers[index];
+
+                      return ListTile(
+                        onTap: () {
+                          OtherProfileBinding().dependencies();
+                          context.screenPush(
+                            OtherProfileView(
+                              userId: follower.id,
+                              userName: follower.name,
+                              userHandle: '@${follower.username}',
+                              profileImageUrl: follower.image,
+                            ),
+                          );
+                        },
+                        leading: CircleAvatar(
+                          radius: 24.r,
+                          backgroundImage: NetworkImage(follower.image),
+                        ),
+                        title: Text(
+                          follower.name,
+                          style: ContextExtension(context).textTheme.headlineMedium?.copyWith(
+                            fontSize: 18,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '@${follower.username}',
+                          style: ContextExtension(context).textTheme.bodyMedium?.copyWith(
+                            fontSize: 14,
+                          ),
+                        ),
+                        // No menu on my own row (e.g. in someone else's list).
+                        trailing: isCurrentUser(follower.id) ? null : PopupMenuButton<int>(
+                          icon: const Icon(Icons.more_vert_outlined),
+                          color: context.colorScheme.secondaryContainer,
+                          offset: const Offset(25, 40),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          onSelected: (result) async {
+                            if (result == 0) {
+                              await _toggleFollow(follower);
+                            }
+                            else if (result == 99) {
+                              await _toggleBlockUser(userId: follower.id);
+                            }
+                          },
+                          itemBuilder: (BuildContext context) => [
+                            PopupMenuItem(
+                              value: 0,
+                              child: Text(
+                                follower.isFollowingBack ? 'Unfollow' : 'Follow Back',
+                                style: ContextExtension(context).textTheme.bodyMedium?.copyWith(
+                                  color: context.colorScheme.onSurface.withAlpha(200),
+                                ),
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: 99,
+                              child: Text(
+                                _isBlocked(follower.id) ? 'Unblock' : 'Block',
+                                style: ContextExtension(context).textTheme.bodyMedium?.copyWith(
+                                  color: context.colorScheme.onSurface.withAlpha(200),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }
