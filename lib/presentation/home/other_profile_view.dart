@@ -1256,6 +1256,7 @@ class _ProfilePollCardState extends State<_ProfilePollCard> {
   PollFeedItem _currentPollFeedItem() {
     return PollFeedItem(
       id: widget.poll.id,
+      allowComment: widget.poll.allowComment,
       pollType: _currentPollType(),
       isPollOfDay: false,
       userName: widget.userName,
@@ -2147,6 +2148,7 @@ class _ProfilePollCardState extends State<_ProfilePollCard> {
             context,
             item: PollFeedItem(
               id: poll.id,
+              allowComment: poll.allowComment,
               pollType: poll.pollType == 'multiple_images'
                   ? PollType.image
                   : poll.pollType == 'single_image'

@@ -4245,7 +4245,7 @@ class PollFeedItem {
     this.isAnonymous = false,
     this.isMyPoll = false,
     this.privacy = 'everyone',
-    this.allowComment = false,
+    required this.allowComment,
     this.topics = const [],
   });
 

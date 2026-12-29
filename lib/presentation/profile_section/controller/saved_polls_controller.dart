@@ -41,6 +41,7 @@ class SavedPollsController extends GetxController {
 
     return PollFeedItem(
       id: json['id'],
+      allowComment: json['allow_comment'] == true,
       pollType: _mapType(json),
       userName: json['user_info']?['name'] ?? '',
       timeAgo: _timeAgo(DateTime.tryParse(json['created_at'] ?? '')),
